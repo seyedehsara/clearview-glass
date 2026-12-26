@@ -105,9 +105,47 @@
   /* ---------- Before & after sliders ---------- */
   document.querySelectorAll('.ba').forEach(function (fig) {
     var range = fig.querySelector('.ba-range');
-    function set(v) { fig.style.setProperty('--pos', v + '%'); }
+    var frame = fig.querySelector('.ba-frame');
+    function set(v) {
+      v = Math.max(0, Math.min(100, Number(v) || 0));
+      fig.style.setProperty('--pos', v + '%');
+      range.value = v;
+    }
+    // Keyboard users still move the slider with the arrow keys
     range.addEventListener('input', function () { set(range.value); });
     set(range.value);
+
+    // Drag anywhere on the photo, with a finger or the mouse
+    var active = false, moving = false, startX = 0, startY = 0;
+    function at(e) {
+      var r = frame.getBoundingClientRect();
+      return (e.clientX - r.left) / r.width * 100;
+    }
+    frame.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      active = true; startX = e.clientX; startY = e.clientY;
+      if (frame.setPointerCapture) { try { frame.setPointerCapture(e.pointerId); } catch (err) {} }
+      // A mouse click moves the handle straight away. A finger waits until it
+      // slides sideways, so scrolling the page over a photo leaves the handle alone.
+      moving = e.pointerType === 'mouse';
+      if (moving) { set(at(e)); e.preventDefault(); }
+    });
+    frame.addEventListener('pointermove', function (e) {
+      if (!active) return;
+      if (!moving) {
+        var dx = Math.abs(e.clientX - startX), dy = Math.abs(e.clientY - startY);
+        if (dy > 8 && dy > dx) { active = false; return; }   // this is a page scroll
+        if (dx < 4) return;
+        moving = true;
+      }
+      set(at(e));
+    });
+    frame.addEventListener('pointerup', function (e) {
+      // a plain tap jumps the handle to the tapped point
+      if (active) set(at(e));
+      active = false; moving = false;
+    });
+    frame.addEventListener('pointercancel', function () { active = false; moving = false; });
   });
 
   /* ---------- Reviews: load approved reviews from data/reviews.json ---------- */

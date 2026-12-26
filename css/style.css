@@ -448,3 +448,10 @@ button { font: inherit; cursor: pointer; }
   .ba figcaption strong { font-size: 20px; }
 }
 @media (max-width: 760px) { .work-more { margin-top: 64px; margin-bottom: 28px; } }
+
+/* ---------- Before & after: drag anywhere on the photo ---------- */
+/* Sideways swipes move the handle, up and down swipes still scroll the page */
+.ba-frame { touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.ba-frame img { pointer-events: none; -webkit-user-drag: none; }
+.ba-range { pointer-events: none; }
+.ba-frame:focus-within .ba-handle { box-shadow: 0 0 0 2px var(--white); }
