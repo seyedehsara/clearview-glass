@@ -543,11 +543,38 @@
               <label>Area<input type="text" name="area" placeholder="e.g. Didsbury" autocomplete="address-level2"></label>
             </div>
             <div class="form-row">
-              <label>Glass fitted
-                <select name="glass">
-                  <option>Double Glazing</option><option>Triple Glazing</option><option>Misted Double Glazing</option>
-                  <option>Broken Glass</option><option>Obscure Glass</option><option>Laminated Glass</option>
-                  <option>Laminated Shopfront</option><option>Acoustic Glass</option><option>Single Glazing</option>
+              <label>Service
+                <select name="glass" required>
+                  <option value="" selected disabled>Choose a service</option>
+                  <optgroup label="Glass &amp; Glazing">
+                    <option>Double Glazing</option>
+                    <option>Triple Glazing</option>
+                    <option>Misted Double Glazing</option>
+                    <option>Broken Glass</option>
+                    <option>Obscure Glass</option>
+                    <option>Laminated Glass</option>
+                    <option>Acoustic Glass</option>
+                    <option>Single Glazing</option>
+                  </optgroup>
+                  <optgroup label="Windows &amp; Doors">
+                    <option>uPVC Windows</option>
+                    <option>Aluminium Windows</option>
+                    <option>Roof Lanterns &amp; Skylights</option>
+                    <option>Conservatory &amp; Roof Glazing</option>
+                    <option>Aluminium Bi-Fold Doors</option>
+                    <option>Sliding Patio Doors</option>
+                    <option>Composite Front Doors</option>
+                    <option>uPVC Doors &amp; Side Panels</option>
+                    <option>uPVC French Doors</option>
+                  </optgroup>
+                  <optgroup label="Shopfronts &amp; Shutters">
+                    <option>Aluminium Shopfronts</option>
+                    <option>Shopfront Glass Replacement</option>
+                    <option>Commercial Entrance Doors</option>
+                    <option>Roller Shutters</option>
+                    <option>Security Shutters</option>
+                  </optgroup>
+                  <option>Other</option>
                 </select>
               </label>
               <label>Rating
