@@ -439,3 +439,12 @@ button { font: inherit; cursor: pointer; }
 /* Sample reviews: a small tag so placeholders are never mistaken for real customers */
 .review { position: relative; }
 .review-sample { position: absolute; top: 18px; right: 18px; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass); border: 1px solid var(--brass); border-radius: 999px; padding: 4px 10px; }
+
+/* ---------- Example pairs under Recent work, three across on wide screens ---------- */
+.work-more { margin-top: 88px; margin-bottom: 40px; }
+.work-more h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.2vw, 38px); letter-spacing: -0.01em; color: var(--white); }
+@media (min-width: 900px) {
+  .ba-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .ba figcaption strong { font-size: 20px; }
+}
+@media (max-width: 760px) { .work-more { margin-top: 64px; margin-bottom: 28px; } }
