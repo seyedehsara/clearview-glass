@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Approve a review · ClearView Glass</title>
+  <link rel="icon" type="image/png" href="assets/logo/mark-arch-emerald.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Figtree:wght@300;400;500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .approve .contact-inner { gap: 20px; }
+    .approve h2 { font-size: clamp(30px, 6vw, 44px); color: var(--white); }
+    .approve .lead { color: var(--muted); line-height: 1.7; max-width: 520px; }
+    .approve .review { width: 100%; max-width: 520px; text-align: left; }
+    .approve .review p { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .approve .btn-row { justify-content: center; }
+    .approve button.btn { font-family: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+    .approve button.btn-outline { background: transparent; }
+    .approve .btn[disabled] { opacity: .55; pointer-events: none; }
+    .approve [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- The owner arrives here from the Approve or Reject button in a review email. -->
+  <main class="thanks approve">
+    <div class="container contact-inner">
+      <img src="assets/logo/crest-emerald.png" alt="" width="96" height="96" class="brand-crest">
+      <span class="eyebrow">Customer review</span>
+      <h2 id="title">Loading the review</h2>
+      <p class="lead" id="lead">One moment.</p>
+      <blockquote class="review" id="card" hidden>
+        <span class="stars" id="stars"></span>
+        <p id="text"></p>
+        <footer><strong id="name"></strong><span id="meta"></span></footer>
+      </blockquote>
+      <div class="btn-row" id="actions" hidden>
+        <button type="button" class="btn btn-brass" id="yes">Publish this review</button>
+        <button type="button" class="btn btn-outline" id="no">Reject</button>
+      </div>
+      <a href="index.html#reviews" class="btn btn-outline" id="home" hidden>Open the website</a>
+    </div>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+    var API = 'https://script.google.com/macros/s/AKfycbya3yGyL5eYoFjtTbOQ6qOD16z1lcb53p2iMeHhqPmfQIRik5-7_Aw4ejxSw8FHmhdG/exec';
+    var q = new URLSearchParams(window.location.search);
+    var id = q.get('id') || '', token = q.get('token') || '';
+    var $ = function (x) { return document.getElementById(x); };
+
+    function call(action, confirm) {
+      var url = API + '?action=' + action + '&id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(token) + (confirm ? '&confirm=1' : '');
+      return fetch(url).then(function (r) { return r.json(); });
+    }
+    function say(title, lead) { $('title').textContent = title; $('lead').textContent = lead; }
+    function busy(on) { $('yes').disabled = on; $('no').disabled = on; }
+
+    function show(d) {
+      if (!d || !d.ok) {
+        say('This link did not work', 'The review could not be found. It may have been deleted from the reviews sheet. You can also approve a review by typing approved in its Status cell in the sheet.');
+        $('card').hidden = true; $('actions').hidden = true; $('home').hidden = false;
+        return;
+      }
+      var r = d.review || {}, n = Math.max(1, Math.min(5, Number(r.rating) || 5));
+      $('stars').textContent = '\u2605'.repeat(n) + '\u2606'.repeat(5 - n);
+      $('stars').setAttribute('aria-label', n + ' out of 5 stars');
+      $('text').textContent = r.text || '';
+      $('name').textContent = r.name || '';
+      $('meta').textContent = [r.area, r.glass].filter(Boolean).join(' \u00b7 ');
+      $('card').hidden = false; $('actions').hidden = false; $('home').hidden = false;
+
+      if (d.status === 'approved') {
+        say('This review is on the website', 'Customers can see it now. You can take it off again here.');
+        $('yes').hidden = true; $('no').hidden = false; $('no').textContent = 'Remove from the website';
+      } else if (d.status === 'pending') {
+        say('New review to approve', 'It is not on the website yet. Publish it, or reject it.');
+        $('yes').hidden = false; $('yes').textContent = 'Publish this review';
+        $('no').hidden = false; $('no').textContent = 'Reject';
+      } else {
+        say('This review is not shown', 'It was rejected or hidden. You can still publish it.');
+        $('yes').hidden = false; $('yes').textContent = 'Publish this review'; $('no').hidden = true;
+      }
+    }
+    function fail() {
+      busy(false);
+      say('Could not reach the reviews sheet', 'Check your internet connection and open the link from the email again.');
+    }
+    function act(action) {
+      busy(true);
+      say(action === 'approve' ? 'Publishing' : 'Saving', 'One moment.');
+      call(action, true).then(function (d) { busy(false); show(d); }).catch(fail);
+    }
+
+    $('yes').addEventListener('click', function () { act('approve'); });
+    $('no').addEventListener('click', function () { act('reject'); });
+
+    if (!id || !token) { show({ ok: false }); return; }
+    call('review', false).then(show).catch(fail);
+  })();
+  </script>
+</body>
+</html>
