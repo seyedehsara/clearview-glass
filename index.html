@@ -535,9 +535,12 @@
             <h3>Had glass fitted by us?</h3>
             <p>Tell us how it went. Every review is sent to the owner, who reads it before it appears on the site.</p>
           </div>
-          <form class="review-form" name="review" method="POST" data-netlify="true" netlify-honeypot="website" action="/thank-you.html" data-netlify-recaptcha="false">
-            <input type="hidden" name="form-name" value="review">
-            <p class="hp"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+          <form class="review-form" name="review" method="POST" action="https://api.web3forms.com/submit">
+            <input type="hidden" name="access_key" value="93b1b190-0344-42e6-bef9-c9cb3e97335a">
+            <input type="hidden" name="subject" value="New review from the ClearView Glass website">
+            <input type="hidden" name="from_name" value="ClearView Glass website">
+            <input type="hidden" name="redirect" value="https://clearviewglassmanchester.co.uk/thank-you.html">
+            <input type="checkbox" name="botcheck" class="hidden" style="display: none;" tabindex="-1" autocomplete="off">
             <div class="form-row">
               <label>Your name<input type="text" name="name" required autocomplete="name"></label>
               <label>Area<input type="text" name="area" placeholder="e.g. Didsbury" autocomplete="address-level2"></label>
