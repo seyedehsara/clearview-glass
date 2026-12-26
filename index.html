@@ -526,7 +526,7 @@
           <a href="#review-form" class="btn btn-outline">Leave us a review</a>
         </div>
 
-        <!-- Approved reviews are loaded from data/reviews.json by js/main.js -->
+        <!-- Approved reviews are loaded from the reviews sheet by js/main.js. data/reviews.json is only shown until the first one is approved. -->
         <div class="review-grid" id="review-grid"></div>
 
         <div class="review-form-wrap" id="review-form">
@@ -535,11 +535,8 @@
             <h3>Had glass fitted by us?</h3>
             <p>Tell us how it went. Every review is sent to the owner, who reads it before it appears on the site.</p>
           </div>
-          <form class="review-form" name="review" method="POST" action="https://api.web3forms.com/submit">
-            <input type="hidden" name="access_key" value="93b1b190-0344-42e6-bef9-c9cb3e97335a">
-            <input type="hidden" name="subject" value="New review from the ClearView Glass website">
-            <input type="hidden" name="from_name" value="ClearView Glass website">
-            <input type="hidden" name="redirect" value="https://clearviewglassmanchester.co.uk/thank-you.html">
+          <!-- Reviews go to the ClearView reviews Google Sheet. The owner approves each one from the email it sends. -->
+          <form class="review-form" name="review" method="POST" action="https://script.google.com/macros/s/AKfycbya3yGyL5eYoFjtTbOQ6qOD16z1lcb53p2iMeHhqPmfQIRik5-7_Aw4ejxSw8FHmhdG/exec">
             <input type="checkbox" name="botcheck" class="hidden" style="display: none;" tabindex="-1" autocomplete="off">
             <div class="form-row">
               <label>Your name<input type="text" name="name" required autocomplete="name"></label>

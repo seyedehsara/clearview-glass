@@ -148,30 +148,72 @@
     frame.addEventListener('pointercancel', function () { active = false; moving = false; });
   });
 
-  /* ---------- Reviews: load approved reviews from data/reviews.json ---------- */
+  /* ---------- Reviews ---------- */
+  /* Approved reviews come from the ClearView reviews Google Sheet, through the
+     address in the review form's action. Until the first review is approved,
+     or if the sheet cannot be reached, data/reviews.json is shown instead. */
   var grid = document.getElementById('review-grid');
+  var reviewForm = document.querySelector('.review-form');
+  var reviewsApi = reviewForm ? reviewForm.getAttribute('action') : '';
+  var EMPTY = '<p class="review-empty">Our first customer reviews will appear here soon. Had work done by us? Use the form below.</p>';
+
+  function renderReviews(list) {
+    if (!Array.isArray(list) || !list.length) { grid.innerHTML = EMPTY; return; }
+    grid.innerHTML = list.map(function (r) {
+      var n = Math.max(1, Math.min(5, Number(r.rating) || 5));
+      var stars = '\u2605'.repeat(n) + '<span class="stars-off">' + '\u2605'.repeat(5 - n) + '</span>';
+      var meta = [r.area, r.glass].filter(Boolean).join(' \u00b7 ');
+      return '<blockquote class="review">' +
+        '<span class="stars" aria-label="' + n + ' out of 5 stars">' + stars + '</span>' +
+        '<p>' + esc(r.text) + '</p>' +
+        '<footer><strong>' + esc(r.name) + '</strong><span>' + esc(meta) + '</span></footer>' +
+        '</blockquote>';
+    }).join('');
+  }
+  function fromFile() {
+    return fetch('data/reviews.json', { cache: 'no-store' }).then(function (r) { return r.json(); });
+  }
+  function fromSheet() {
+    if (!reviewsApi || reviewsApi.indexOf('script.google.com') === -1) return Promise.reject();
+    var stop = window.AbortController ? new AbortController() : null;
+    if (stop) setTimeout(function () { stop.abort(); }, 10000);
+    return fetch(reviewsApi + '?action=list', stop ? { signal: stop.signal } : {}).then(function (r) { return r.json(); });
+  }
   if (grid) {
-    fetch('data/reviews.json', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
+    // Show the last list we saw straight away, then refresh it
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem('cv-reviews') || 'null'); } catch (err) {}
+    if (Array.isArray(cached) && cached.length) renderReviews(cached);
+
+    fromSheet()
       .then(function (list) {
-        if (!Array.isArray(list) || !list.length) {
-          grid.innerHTML = '<p class="review-empty">Our first customer reviews will appear here soon. Had work done by us? Use the form below.</p>';
-          return;
-        }
-        grid.innerHTML = list.map(function (r) {
-          var n = Math.max(1, Math.min(5, Number(r.rating) || 5));
-          var stars = '\u2605'.repeat(n) + '<span class="stars-off">' + '\u2605'.repeat(5 - n) + '</span>';
-          var meta = [r.area, r.glass].filter(Boolean).join(' \u00b7 ');
-          return '<blockquote class="review">' +
-            '<span class="stars" aria-label="' + n + ' out of 5 stars">' + stars + '</span>' +
-            '<p>' + esc(r.text) + '</p>' +
-            '<footer><strong>' + esc(r.name) + '</strong><span>' + esc(meta) + '</span></footer>' +
-            '</blockquote>';
-        }).join('');
+        var approved = Array.isArray(list) ? list : [];
+        try { localStorage.setItem('cv-reviews', JSON.stringify(approved)); } catch (err) {}
+        return approved.length ? approved : fromFile();
+      }, function () {
+        return (Array.isArray(cached) && cached.length) ? cached : fromFile();
       })
-      .catch(function () {
-        grid.innerHTML = '<p class="review-empty">Our first customer reviews will appear here soon. Had work done by us? Use the form below.</p>';
-      });
+      .then(renderReviews)
+      .catch(function () { grid.innerHTML = EMPTY; });
+  }
+
+  /* Send a new review to the sheet, then show the thank-you page */
+  if (reviewForm && window.fetch && window.URLSearchParams && window.FormData) {
+    reviewForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = reviewForm.querySelector('button[type="submit"]');
+      var note = reviewForm.querySelector('.form-note');
+      var label = btn ? btn.textContent : '';
+      var data = new URLSearchParams(new FormData(reviewForm));
+      data.append('ajax', '1');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
+      fetch(reviewsApi, { method: 'POST', mode: 'no-cors', body: data })
+        .then(function () { window.location.href = 'thank-you.html'; })
+        .catch(function () {
+          if (btn) { btn.disabled = false; btn.textContent = label; }
+          if (note) note.textContent = 'Sorry, that did not send. Please try again, or message us on WhatsApp.';
+        });
+    });
   }
 
   function esc(s) {
